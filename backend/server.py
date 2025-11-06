@@ -176,6 +176,13 @@ async def websocket_endpoint(websocket: WebSocket, user_id: str):
                 # Broadcast clear canvas
                 message['userId'] = user_id
                 await manager.broadcast(message)
+            
+            elif message.get('type') == 'ping':
+                # Respond with pong for latency measurement
+                await manager.send_personal_message({
+                    'type': 'pong',
+                    'timestamp': message.get('timestamp')
+                }, user_id)
     
     except WebSocketDisconnect:
         manager.disconnect(user_id)
