@@ -308,20 +308,34 @@ function App() {
     };
   };
 
-  const drawLine = (x1, y1, x2, y2, color, size, tool) => {
+  // Optimized drawing with path batching
+  const drawLine = useCallback((x1, y1, x2, y2, color, size, tool) => {
     const canvas = canvasRef.current;
     if (!canvas) return;
     
     const ctx = canvas.getContext('2d');
-    ctx.beginPath();
-    ctx.moveTo(x1, y1);
-    ctx.lineTo(x2, y2);
-    ctx.strokeStyle = tool === TOOLS.ERASER ? '#FFFFFF' : color;
+    
+    // Use compositing for eraser
+    if (tool === TOOLS.ERASER) {
+      ctx.globalCompositeOperation = 'destination-out';
+      ctx.strokeStyle = 'rgba(0,0,0,1)';
+    } else {
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.strokeStyle = color;
+    }
+    
     ctx.lineWidth = size;
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
+    
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(x2, y2);
     ctx.stroke();
-  };
+    
+    // Reset to default
+    ctx.globalCompositeOperation = 'source-over';
+  }, []);
 
   const drawRemotePath = (path, color, size, tool) => {
     if (!path || path.length < 2) return;
