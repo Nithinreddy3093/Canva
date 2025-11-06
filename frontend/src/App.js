@@ -61,6 +61,40 @@ function App() {
     setCurrentColor(randomColor);
   }, []);
 
+  // FPS Monitor
+  useEffect(() => {
+    let frameCount = 0;
+    let lastTime = performance.now();
+    
+    const measureFPS = () => {
+      frameCount++;
+      const currentTime = performance.now();
+      
+      if (currentTime >= lastTime + 1000) {
+        setFps(Math.round((frameCount * 1000) / (currentTime - lastTime)));
+        frameCount = 0;
+        lastTime = currentTime;
+      }
+      
+      requestAnimationFrame(measureFPS);
+    };
+    
+    const animationId = requestAnimationFrame(measureFPS);
+    return () => cancelAnimationFrame(animationId);
+  }, []);
+
+  // Latency monitor via ping-pong
+  useEffect(() => {
+    if (!ws || ws.readyState !== WebSocket.OPEN) return;
+    
+    const pingInterval = setInterval(() => {
+      const pingTime = Date.now();
+      ws.send(JSON.stringify({ type: 'ping', timestamp: pingTime }));
+    }, 3000);
+    
+    return () => clearInterval(pingInterval);
+  }, [ws]);
+
   // Initialize canvas with optimization
   useEffect(() => {
     const canvas = canvasRef.current;
