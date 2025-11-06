@@ -496,13 +496,29 @@ function App() {
           <div className="user-info">
             <div className="status-indicator">
               <div className={`status-dot ${isConnected ? 'connected' : 'disconnected'}`} />
-              <span>{isConnected ? 'Connected' : 'Disconnected'}</span>
+              <span>{isConnected ? 'Connected' : isReconnecting ? 'Reconnecting...' : 'Disconnected'}</span>
             </div>
             <Separator orientation="vertical" className="separator" />
             <div className="username-display">
               <span className="username-label">You:</span>
               <span className="username" style={{ color: currentColor }}>{username}</span>
             </div>
+            <Separator orientation="vertical" className="separator" />
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => setShowMetrics(!showMetrics)}
+              className="metrics-toggle"
+              data-testid="metrics-toggle-btn"
+            >
+              {showMetrics ? 'Hide Metrics' : 'Show Metrics'}
+            </Button>
+            {showMetrics && (
+              <div className="metrics-display" data-testid="performance-metrics">
+                <span>FPS: {fps}</span>
+                <span>Latency: {latency}ms</span>
+              </div>
+            )}
           </div>
         </div>
       </header>
