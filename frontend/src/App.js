@@ -4,12 +4,17 @@ import { Button } from '@/components/ui/button';
 import { Slider } from '@/components/ui/slider';
 import { Separator } from '@/components/ui/separator';
 import { Card } from '@/components/ui/card';
-import { Eraser, Brush, Undo2, Redo2, Trash2, Users, Palette } from 'lucide-react';
+import { Eraser, Brush, Undo2, Redo2, Trash2, Users, Palette, Wifi, WifiOff } from 'lucide-react';
 import { toast } from 'sonner';
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
-// WebSocket needs to use the same base URL and add /ws path
 const WS_URL = BACKEND_URL.replace('https://', 'wss://').replace('http://', 'ws://');
+
+// Constants for optimization
+const CURSOR_THROTTLE_MS = 50; // Throttle cursor updates
+const DRAW_BATCH_SIZE = 10; // Batch draw points before sending
+const MAX_RECONNECT_ATTEMPTS = 5;
+const RECONNECT_DELAY_MS = 2000;
 
 const COLORS = [
   '#000000', '#FF6B6B', '#4ECDC4', '#45B7D1', '#FFA07A',
