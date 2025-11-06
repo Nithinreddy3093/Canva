@@ -360,26 +360,32 @@ function App() {
     
     const ctx = canvas.getContext('2d');
     
-    // Use compositing for eraser
-    if (tool === TOOLS.ERASER) {
-      ctx.globalCompositeOperation = 'destination-out';
-      ctx.strokeStyle = 'rgba(0,0,0,1)';
-    } else {
-      ctx.globalCompositeOperation = 'source-over';
-      ctx.strokeStyle = color;
-    }
-    
     ctx.lineWidth = size;
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
     
-    ctx.beginPath();
-    ctx.moveTo(x1, y1);
-    ctx.lineTo(x2, y2);
-    ctx.stroke();
-    
-    // Reset to default
-    ctx.globalCompositeOperation = 'source-over';
+    // Use compositing for eraser - properly erase by making pixels transparent
+    if (tool === TOOLS.ERASER) {
+      ctx.save();
+      ctx.globalCompositeOperation = 'destination-out';
+      ctx.strokeStyle = 'rgba(0,0,0,1)'; // Color doesn't matter, alpha does
+      
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.stroke();
+      
+      ctx.restore();
+    } else {
+      // Normal drawing
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.strokeStyle = color;
+      
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.stroke();
+    }
   }, []);
 
   const drawRemotePath = (path, color, size, tool) => {
