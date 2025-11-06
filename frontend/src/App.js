@@ -418,20 +418,25 @@ function App() {
     lastPointRef.current = null;
   };
 
-  const handleMouseMove = (e) => {
+  const handleMouseMove = useCallback((e) => {
     if (isDrawing) {
       draw(e);
     } else if (ws && ws.readyState === WebSocket.OPEN) {
-      const coords = getCanvasCoordinates(e);
-      ws.send(JSON.stringify({
-        type: 'cursor',
-        x: coords.x,
-        y: coords.y,
-        color: currentColor,
-        username: username
-      }));
+      // Throttle cursor updates when not drawing
+      const now = Date.now();
+      if (now - lastCursorSendRef.current > CURSOR_THROTTLE_MS) {
+        const coords = getCanvasCoordinates(e);
+        ws.send(JSON.stringify({
+          type: 'cursor',
+          x: coords.x,
+          y: coords.y,
+          color: currentColor,
+          username: username
+        }));
+        lastCursorSendRef.current = now;
+      }
     }
-  };
+  }, [isDrawing, draw, ws, currentColor, username]);
 
   return (
     <div className="app-container">
