@@ -359,11 +359,18 @@ function App() {
     lastPointRef.current = { path: [coords] };
   };
 
-  const draw = (e) => {
+  const draw = useCallback((e) => {
     if (!isDrawing) return;
     
     const coords = getCanvasCoordinates(e);
     const lastPoint = lastPointRef.current.path[lastPointRef.current.path.length - 1];
+    
+    // Optimize: Skip if point is too close to last point (reduce noise)
+    const distance = Math.sqrt(
+      Math.pow(coords.x - lastPoint.x, 2) + Math.pow(coords.y - lastPoint.y, 2)
+    );
+    
+    if (distance < 1) return; // Skip very small movements
     
     drawLine(
       lastPoint.x,
@@ -377,8 +384,9 @@ function App() {
     
     lastPointRef.current.path.push(coords);
     
-    // Send cursor position
-    if (ws && ws.readyState === WebSocket.OPEN) {
+    // Throttle cursor position updates
+    const now = Date.now();
+    if (ws && ws.readyState === WebSocket.OPEN && now - lastCursorSendRef.current > CURSOR_THROTTLE_MS) {
       ws.send(JSON.stringify({
         type: 'cursor',
         x: coords.x,
@@ -386,8 +394,9 @@ function App() {
         color: currentColor,
         username: username
       }));
+      lastCursorSendRef.current = now;
     }
-  };
+  }, [isDrawing, currentColor, brushSize, currentTool, username, ws, drawLine]);
 
   const stopDrawing = () => {
     if (!isDrawing) return;
