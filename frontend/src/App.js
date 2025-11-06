@@ -102,7 +102,7 @@ function App() {
 
     const ctx = canvas.getContext('2d', {
       willReadFrequently: true, // Optimize for frequent getImageData calls
-      alpha: false // No transparency needed
+      alpha: true // Need alpha for eraser to work properly
     });
     
     const rect = canvas.getBoundingClientRect();
