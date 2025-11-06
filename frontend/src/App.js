@@ -260,6 +260,14 @@ function App() {
         clearCanvas();
         break;
       
+      case 'pong':
+        // Calculate latency
+        if (message.timestamp) {
+          const latency = Date.now() - message.timestamp;
+          setLatency(latency);
+        }
+        break;
+      
       default:
         break;
     }
