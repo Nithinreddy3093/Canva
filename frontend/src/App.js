@@ -8,6 +8,7 @@ import { Eraser, Brush, Undo2, Redo2, Trash2, Users, Palette } from 'lucide-reac
 import { toast } from 'sonner';
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
+// WebSocket needs to use the same base URL and add /ws path
 const WS_URL = BACKEND_URL.replace('https://', 'wss://').replace('http://', 'ws://');
 
 const COLORS = [
