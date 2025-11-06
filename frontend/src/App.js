@@ -58,23 +58,45 @@ function App() {
     setCurrentColor(randomColor);
   }, []);
 
-  // Initialize canvas
+  // Initialize canvas with optimization
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
 
-    const ctx = canvas.getContext('2d');
-    const rect = canvas.getBoundingClientRect();
-    canvas.width = rect.width * window.devicePixelRatio;
-    canvas.height = rect.height * window.devicePixelRatio;
-    ctx.scale(window.devicePixelRatio, window.devicePixelRatio);
+    const ctx = canvas.getContext('2d', {
+      willReadFrequently: true, // Optimize for frequent getImageData calls
+      alpha: false // No transparency needed
+    });
     
-    // Set canvas background
+    const rect = canvas.getBoundingClientRect();
+    const dpr = window.devicePixelRatio || 1;
+    canvas.width = rect.width * dpr;
+    canvas.height = rect.height * dpr;
+    ctx.scale(dpr, dpr);
+    
+    // Set canvas background with better performance
     ctx.fillStyle = '#FFFFFF';
     ctx.fillRect(0, 0, canvas.width, canvas.height);
     
+    // Optimize canvas rendering
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
+    
     // Save initial state
     saveHistory();
+    
+    // Handle window resize
+    const handleResize = () => {
+      const newRect = canvas.getBoundingClientRect();
+      const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+      canvas.width = newRect.width * dpr;
+      canvas.height = newRect.height * dpr;
+      ctx.scale(dpr, dpr);
+      ctx.putImageData(imageData, 0, 0);
+    };
+    
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
   }, []);
 
   // WebSocket connection
