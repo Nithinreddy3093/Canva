@@ -38,12 +38,17 @@ function App() {
   const [isConnected, setIsConnected] = useState(false);
   const [onlineUsers, setOnlineUsers] = useState([]);
   const [remoteCursors, setRemoteCursors] = useState({});
-  const [showColorPicker, setShowColorPicker] = useState(false);
+  const [reconnectAttempts, setReconnectAttempts] = useState(0);
+  const [isReconnecting, setIsReconnecting] = useState(false);
   
-  // Drawing history for undo/redo
+  // Drawing history for undo/redo with operation tracking
   const historyRef = useRef([]);
   const historyStepRef = useRef(0);
   const lastPointRef = useRef(null);
+  const drawBatchRef = useRef([]);
+  const lastCursorSendRef = useRef(0);
+  const reconnectTimeoutRef = useRef(null);
+  const wsRef = useRef(null);
 
   // Generate random username and color
   useEffect(() => {
