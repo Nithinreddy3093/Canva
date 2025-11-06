@@ -99,40 +99,79 @@ function App() {
     return () => window.removeEventListener('resize', handleResize);
   }, []);
 
-  // WebSocket connection
+  // Enhanced WebSocket connection with auto-reconnect
+  const connectWebSocket = useCallback(() => {
+    if (!username || isReconnecting) return;
+
+    try {
+      const websocket = new WebSocket(
+        `${WS_URL}/api/ws/${userId}?username=${encodeURIComponent(username)}&color=${encodeURIComponent(currentColor)}`
+      );
+
+      websocket.onopen = () => {
+        console.log('WebSocket connected');
+        setIsConnected(true);
+        setReconnectAttempts(0);
+        setIsReconnecting(false);
+        toast.success('Connected to drawing session');
+      };
+
+      websocket.onmessage = (event) => {
+        try {
+          const message = JSON.parse(event.data);
+          handleWebSocketMessage(message);
+        } catch (error) {
+          console.error('Failed to parse WebSocket message:', error);
+        }
+      };
+
+      websocket.onerror = (error) => {
+        console.error('WebSocket error:', error);
+        setIsConnected(false);
+      };
+
+      websocket.onclose = (event) => {
+        console.log('WebSocket disconnected', event.code, event.reason);
+        setIsConnected(false);
+        wsRef.current = null;
+        
+        // Attempt reconnection
+        if (reconnectAttempts < MAX_RECONNECT_ATTEMPTS) {
+          setIsReconnecting(true);
+          toast.error(`Connection lost. Reconnecting... (${reconnectAttempts + 1}/${MAX_RECONNECT_ATTEMPTS})`);
+          
+          reconnectTimeoutRef.current = setTimeout(() => {
+            setReconnectAttempts(prev => prev + 1);
+            connectWebSocket();
+          }, RECONNECT_DELAY_MS);
+        } else {
+          toast.error('Failed to reconnect. Please refresh the page.');
+          setIsReconnecting(false);
+        }
+      };
+
+      wsRef.current = websocket;
+      setWs(websocket);
+    } catch (error) {
+      console.error('Failed to create WebSocket connection:', error);
+      toast.error('Failed to connect to server');
+    }
+  }, [username, userId, currentColor, reconnectAttempts, isReconnecting]);
+
   useEffect(() => {
-    if (!username) return;
-
-    const websocket = new WebSocket(`${WS_URL}/api/ws/${userId}?username=${encodeURIComponent(username)}&color=${encodeURIComponent(currentColor)}`);
-
-    websocket.onopen = () => {
-      console.log('WebSocket connected');
-      setIsConnected(true);
-      toast.success('Connected to drawing session');
-    };
-
-    websocket.onmessage = (event) => {
-      const message = JSON.parse(event.data);
-      handleWebSocketMessage(message);
-    };
-
-    websocket.onerror = (error) => {
-      console.error('WebSocket error:', error);
-      toast.error('Connection error');
-    };
-
-    websocket.onclose = () => {
-      console.log('WebSocket disconnected');
-      setIsConnected(false);
-      toast.error('Disconnected from session');
-    };
-
-    setWs(websocket);
+    if (username) {
+      connectWebSocket();
+    }
 
     return () => {
-      websocket.close();
+      if (reconnectTimeoutRef.current) {
+        clearTimeout(reconnectTimeoutRef.current);
+      }
+      if (wsRef.current) {
+        wsRef.current.close();
+      }
     };
-  }, [username, userId, currentColor]);
+  }, [username, connectWebSocket]);
 
   const handleWebSocketMessage = (message) => {
     switch (message.type) {
