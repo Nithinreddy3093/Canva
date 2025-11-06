@@ -121,8 +121,8 @@ async def create_session(input: DrawingSessionCreate):
 async def get_online_users():
     return {"users": manager.get_online_users()}
 
-# WebSocket endpoint
-@app.websocket("/ws/{user_id}")
+# WebSocket endpoint - add /api prefix for Kubernetes routing
+@app.websocket("/api/ws/{user_id}")
 async def websocket_endpoint(websocket: WebSocket, user_id: str):
     # Get username and color from query params
     username = websocket.query_params.get('username', f'User-{user_id[:6]}')
