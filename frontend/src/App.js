@@ -71,7 +71,7 @@ function App() {
   useEffect(() => {
     if (!username) return;
 
-    const websocket = new WebSocket(`${WS_URL}/ws/${userId}?username=${encodeURIComponent(username)}&color=${encodeURIComponent(currentColor)}`);
+    const websocket = new WebSocket(`${WS_URL}/api/ws/${userId}?username=${encodeURIComponent(username)}&color=${encodeURIComponent(currentColor)}`);
 
     websocket.onopen = () => {
       console.log('WebSocket connected');
