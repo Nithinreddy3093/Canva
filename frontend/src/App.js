@@ -40,6 +40,9 @@ function App() {
   const [remoteCursors, setRemoteCursors] = useState({});
   const [reconnectAttempts, setReconnectAttempts] = useState(0);
   const [isReconnecting, setIsReconnecting] = useState(false);
+  const [fps, setFps] = useState(60);
+  const [latency, setLatency] = useState(0);
+  const [showMetrics, setShowMetrics] = useState(false);
   
   // Drawing history for undo/redo with operation tracking
   const historyRef = useRef([]);
